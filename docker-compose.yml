@@ -1,0 +1,94 @@
+services:
+  product-db:
+    image: postgres:17-alpine
+    container_name: shopstream-product-db
+    restart: unless-stopped
+    environment: 
+      POSTGRES_USER: ${POSTGRES_USER:-shopstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopstream_dev_pw}
+      POSTGRES_DB: product_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - product-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shopstream} -d product_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shopstream-network
+
+
+  inventory-db:
+    image: postgres:17-alpine
+    container_name: shopstream-inventory-db
+    restart: unless-stopped
+    environment: 
+      POSTGRES_USER: ${POSTGRES_USER:-shopstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopstream_dev_pw}
+      POSTGRES_DB: inventory_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - inventory-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shopstream} -d inventory_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+    - shopstream-network
+
+
+  order-db:
+    image: postgres:17-alpine
+    container_name: shopstream-order-db
+    restart: unless-stopped
+    environment: 
+      POSTGRES_USER: ${POSTGRES_USER:-shopstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopstream_dev_pw}
+      POSTGRES_DB: order_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - order-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shopstream} -d order_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+    - shopstream-network
+
+  
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: shopstream-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@shopstream.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin_dev_pw}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      product-db:
+        condition: service_healthy
+      inventory-db:
+        condition: service_healthy
+      order-db:
+        condition: service_healthy
+    networks:
+      - shopstream-network
+
+volumes:
+  product-db-data:
+  inventory-db-data:
+  order-db-data:
+  pgadmin-data:
+
+networks:
+  shopstream-network:
+    driver: bridge
