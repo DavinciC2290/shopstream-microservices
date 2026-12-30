@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8761}
+
+spring:
+  application:
+    name: discovery-server
+
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+  client:
+    # Don't register this server as a service in the registry
+    register-with-eureka: false
+    #  Don't pull the list of registered services from Eureka. A server owns the registry; it doesn't need to download it. 
+    fetch-registry: false
+
+    service-url:
+        defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
